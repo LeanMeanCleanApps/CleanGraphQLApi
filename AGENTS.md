@@ -131,6 +131,7 @@ These are for this GraphQL API's presentation layer. The other templates have th
 | `dataloaders` | Load data for every item in a list without a query per item |
 | `schema-snapshot` | Change the schema, or the snapshot test fails |
 | `presentation-integration-tests` | Write a test that sends a real GraphQL request |
+| `security-defaults` | Add a response header or other protection, or check what the app does to stay safe |
 | `nitro` | Try the API by hand in the GraphQL IDE |
 <!--#if (false) -->
 

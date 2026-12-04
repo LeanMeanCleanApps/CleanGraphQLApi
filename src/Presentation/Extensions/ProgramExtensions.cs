@@ -25,6 +25,7 @@ using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+using Security;
 using Serilog;
 using Telemetry;
 
@@ -176,6 +177,8 @@ public static class ProgramExtensions
         #endregion Database
 
         #region Security
+
+        _ = app.UseSecurityHeaders();
 
         // HSTS tells browsers to only use HTTPS from then on, so it's left off for local runs.
         if (!app.Environment.IsDevelopment() && !app.Environment.IsEnvironment("local"))

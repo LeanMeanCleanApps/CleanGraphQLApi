@@ -26,6 +26,7 @@ The app ships safe by default, and each protection lives in one place in `src/Pr
 
 - A deployed environment without authentication throws at startup, unless `Authentication:AllowAnonymous` is `true`. The message names the setting.
 - In a solution with authentication, a set `Authentication:Authority` must be an absolute `https` URL, in every environment. An empty `Authentication:Audience` already fails closed, because every token is rejected.
+- In a solution with authentication, `dotnet user-jwts` development tokens (`Authentication:Schemes:Bearer:ValidIssuer`) set up outside `Development` throw at startup, because they replace the authority.
 
 Don't add environment names to `IsLocal` to get a deployment past the guard; set `Authentication:AllowAnonymous` there instead, so the choice is visible in that environment's settings. `tests/Presentation.Tests.Integration/Security/DeploymentGuardTests.cs` starts the app in each kind of environment.
 
@@ -56,7 +57,7 @@ A solution created with `--include-rate-limiting` has a fixed window limiter in 
 }
 ```
 
-- Every request, so each GraphQL operation sent over HTTP, counts against the caller's IP address. Past the limit the app answers `429 Too Many Requests` with a `Retry-After` header.
+- Every HTTP request to `/graphql`, however many operations it carries, counts against the caller's IP address. Past the limit the app answers `429 Too Many Requests` with a `Retry-After` header.
 - `/health` is never limited, so a busy client can't make the app look down to its host.
 - The limiter runs before authentication, so a flood of calls without a token is limited too.
 - Behind a reverse proxy or load balancer every request comes from the proxy's address, so all clients share one window. Set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` there, which makes the app read the client's address from the proxy's `X-Forwarded-For` header before any of its own middleware runs, or limit at the proxy instead.

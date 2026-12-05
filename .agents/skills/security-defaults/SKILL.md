@@ -1,6 +1,6 @@
 ---
 name: security-defaults
-description: What this GraphQL API does to be safe by default - the startup guard for deployed environments, the security response headers, and where the other protections live. Use when adding a response header, changing security middleware, or asked whether the app is safe to deploy.
+description: What this GraphQL API does to be safe by default - the startup guard for deployed environments, the security response headers, optional rate limiting and where the other protections live. Use when adding a response header, turning on or tuning rate limiting, changing security middleware, or asked whether the app is safe to deploy.
 metadata:
   scope: presentation
 ---
@@ -16,6 +16,7 @@ The app ships safe by default, and each protection lives in one place in `src/Pr
 | Refuse to start deployed and open | `DeploymentGuard` | On; `Authentication:AllowAnonymous` opts out |
 | Security response headers | `SecurityHeaders` | Always on |
 | Schema behind the token | `IntrospectionRequestInterceptor` and the GraphQL region | With an authority set only |
+| Rate limiting per client IP address | `RateLimiting/` | Only with `--include-rate-limiting`, and off until `RateLimiting:PermitLimit` is set |
 | HSTS and HTTPS redirection | Security region | HSTS outside local runs |
 | Compose ports on `127.0.0.1` | `docker-compose.yml` (`docker-and-compose`) | Always |
 
@@ -43,6 +44,24 @@ There's no `Content-Security-Policy` on purpose. Nitro is served from the same a
 ## Schema behind the token
 
 With an authority set, the schema is part of what a token unlocks. The GraphQL region calls `DisableIntrospection(authentication.Enabled)` and registers `IntrospectionRequestInterceptor` (in `src/Presentation/Authentication/`, so it leaves with `--include-auth`), which allows introspection again for a request whose user is authenticated. The schema download at `/graphql?sdl` skips the introspection check, so `EnableSchemaRequests` is off with an authority. The Nitro page itself stays open; it asks for the schema with whatever token you give it in its connection settings. Without an authority everything is open, which is how the schema snapshot test reads `/graphql?sdl`. `AuthenticationTests` covers introspection and the download with and without a token.
+
+## Rate limiting
+
+A solution created with `--include-rate-limiting` has a fixed window limiter in `src/Presentation/RateLimiting/`, wired in by `ProgramExtensions`. It's the one protection outside `Security/`, because the whole folder is left out without the toggle. It stays off until `RateLimiting:PermitLimit` is above `0`:
+
+``` json
+"RateLimiting": {
+  "PermitLimit": 100,
+  "Window": "00:01:00"
+}
+```
+
+- Every request, so each GraphQL operation sent over HTTP, counts against the caller's IP address. Past the limit the app answers `429 Too Many Requests` with a `Retry-After` header.
+- `/health` is never limited, so a busy client can't make the app look down to its host.
+- The limiter runs before authentication, so a flood of calls without a token is limited too.
+- Behind a reverse proxy or load balancer every request comes from the proxy's address, so all clients share one window. Set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` there, which makes the app read the client's address from the proxy's `X-Forwarded-For` header before any of its own middleware runs, or limit at the proxy instead.
+
+`tests/Presentation.Tests.Integration/RateLimiting/RateLimitingTests.cs` checks the 429, the health exemption and that nothing is limited by default. To try it by hand, set a `PermitLimit` of `2` and make three calls inside a minute: the third gets the 429.
 
 ## Steps
 

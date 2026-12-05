@@ -25,6 +25,9 @@ using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
+#if includeRateLimiting
+using RateLimiting;
+#endif
 using Security;
 using Serilog;
 using Telemetry;
@@ -173,6 +176,14 @@ public static class ProgramExtensions
 
         #endregion GraphQL
 
+#if includeRateLimiting
+        #region Rate Limiting
+
+        _ = builder.Services.AddRateLimiting(builder.Configuration);
+
+        #endregion Rate Limiting
+
+#endif
         #region Project Dependencies
 
         _ = builder.Services.AddMediator(options => options.ServiceLifetime = ServiceLifetime.Scoped);
@@ -214,6 +225,16 @@ public static class ProgramExtensions
 
         #endregion Logging
 
+#if includeRateLimiting
+        #region Rate Limiting
+
+        // After the error handlers, so a 429 gets the same body as any other error, and before authentication, so a
+        // client over its limit is turned away before its token is checked.
+        _ = app.UseRateLimiting(app.Configuration);
+
+        #endregion Rate Limiting
+
+#endif
 #if includeAuth
         #region Authentication
 

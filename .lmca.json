@@ -1,0 +1,17 @@
+{
+  "$comment": "The template release and options this solution was made with. The upgrade guide uses them to show what changed in the template since: https://leanmeanclean.dev/graphql/guides/upgrade/",
+  "template": "lmca-graphql",
+  "version": "0.0.0-local",
+  "options": {
+    "name": "CleanGraphQLApi",
+    "authorName": "Stephen Walsh",
+//#if (includeAuth)
+    "authentication": {
+      "Authority": "",
+      "Audience": ""
+    }
+//#else
+    "authentication": null
+//#endif
+  }
+}

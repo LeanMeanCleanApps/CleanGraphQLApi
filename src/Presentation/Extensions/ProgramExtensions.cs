@@ -140,6 +140,9 @@ public static class ProgramExtensions
             .AddPresentationTypes()
 #if includeAuth
             .AddAuthorization()
+            // With an authority, introspection needs a token too: the schema is a map of the API.
+            .DisableIntrospection(authentication.Enabled)
+            .AddHttpRequestInterceptor<IntrospectionRequestInterceptor>()
 #endif
             .AddInstrumentation()
             .AddMutationConventions(applyToAllMutations: true)
@@ -147,7 +150,17 @@ public static class ProgramExtensions
             .AddErrorFilter(services => new ApplicationErrorFilter(
                 services.GetRootServiceProvider().GetRequiredService<ILogger<ApplicationErrorFilter>>()))
             .AddMaxExecutionDepthRule(15)
+#if includeAuth
+            .ModifyServerOptions(options =>
+            {
+                options.Tool.ServeMode = ServeMode.Embedded;
+
+                // The schema download skips the introspection check, so with an authority it's off.
+                options.EnableSchemaRequests = !authentication.Enabled;
+            })
+#else
             .ModifyServerOptions(options => options.Tool.ServeMode = ServeMode.Embedded)
+#endif
             .ModifyPagingOptions(options =>
             {
                 options.DefaultPageSize = Paging.DefaultLimit;

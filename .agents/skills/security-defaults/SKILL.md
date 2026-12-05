@@ -15,6 +15,7 @@ The app ships safe by default, and each protection lives in one place in `src/Pr
 | --- | --- | --- |
 | Refuse to start deployed and open | `DeploymentGuard` | On; `Authentication:AllowAnonymous` opts out |
 | Security response headers | `SecurityHeaders` | Always on |
+| Schema behind the token | `IntrospectionRequestInterceptor` and the GraphQL region | With an authority set only |
 | HSTS and HTTPS redirection | Security region | HSTS outside local runs |
 | Compose ports on `127.0.0.1` | `docker-compose.yml` (`docker-and-compose`) | Always |
 
@@ -38,6 +39,10 @@ Don't add environment names to `IsLocal` to get a deployment past the guard; set
 | `Referrer-Policy` | `no-referrer` | Links out of the app don't leak its URLs |
 
 There's no `Content-Security-Policy` on purpose. Nitro is served from the same app and needs scripts, styles and frames of its own, so a strict policy would break it. The headers are set in `Response.OnStarting`, because the exception handler clears headers set before it runs.
+
+## Schema behind the token
+
+With an authority set, the schema is part of what a token unlocks. The GraphQL region calls `DisableIntrospection(authentication.Enabled)` and registers `IntrospectionRequestInterceptor` (in `src/Presentation/Authentication/`, so it leaves with `--include-auth`), which allows introspection again for a request whose user is authenticated. The schema download at `/graphql?sdl` skips the introspection check, so `EnableSchemaRequests` is off with an authority. The Nitro page itself stays open; it asks for the schema with whatever token you give it in its connection settings. Without an authority everything is open, which is how the schema snapshot test reads `/graphql?sdl`. `AuthenticationTests` covers introspection and the download with and without a token.
 
 ## Steps
 

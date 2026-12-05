@@ -81,7 +81,7 @@ The `movies`, `authors` and `reviews` queries use Relay-style cursor paging (`fi
 
 No Docker? `dotnet run --project src/Presentation` works too. Every other way to run it, from plain `docker run` to stamping a version into the image, is in [docs/RUN.md](docs/RUN.md).
 
-The API is open unless you ask for authentication. Create the solution with `--include-auth --authority https://login.example.com --audience https://api.example.com` and the movie, author and review queries and the review mutations ask for a JWT bearer token. The `version` query asks for one too. Health checks, the schema and Nitro stay open. Leave `--include-auth` out and there's no authentication code in the solution at all, so there's nothing to leave switched off by accident. [Securing the API](https://leanmeanclean.dev/graphql/guides/secure-the-api/) has the details, including how to add it later.
+The API is open unless you ask for authentication. Create the solution with `--include-auth --authority https://login.example.com --audience https://api.example.com` and the movie, author and review queries and the review mutations ask for a JWT bearer token. The `version` query asks for one too. Health checks and the Nitro page stay open, but the schema is part of the map, so introspection needs the token too: add it in Nitro's connection settings. Leave `--include-auth` out and there's no authentication code in the solution at all, so there's nothing to leave switched off by accident. [Securing the API](https://leanmeanclean.dev/graphql/guides/secure-the-api/) has the details, including how to add it later.
 
 ## What's inside
 

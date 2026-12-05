@@ -22,7 +22,7 @@ metadata:
 1. Run the app (`dotnet run --project ./src/Presentation`) or the compose file, and open Nitro.
 2. Check the new field's description, arguments and nullability in the schema reference. They come from XML comments (`xml-docs-and-openapi`).
 3. Run the happy path and the failure paths, and check the `extensions.code` of each error.
-4. With authentication on, add an `Authorization: Bearer <token>` header in Nitro's connection settings.
+4. With authentication on, add an `Authorization: Bearer <token>` header in Nitro's connection settings. Introspection needs the token too, so the schema explorer stays empty until it's set, and `/graphql?sdl` is off (`security-defaults`).
 5. Write the integration test as well (`presentation-integration-tests`).
 
 ## Don't

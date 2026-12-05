@@ -3,6 +3,7 @@ namespace CleanGraphQLApi.Presentation.Tests.Integration.Authentication;
 using System.Net.Http.Headers;
 using System.Security.Claims;
 using System.Text;
+using System.Text.Json;
 using GraphQL.Common;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.DependencyInjection;
@@ -110,6 +111,48 @@ public class AuthenticationTests : IDisposable
         result.Data.Version.FileVersion.ShouldNotBeNullOrWhiteSpace();
     }
 
+    [Fact]
+    public async Task Introspection_WithoutToken_ShouldReturn_Error()
+    {
+        // Arrange
+        using var client = this.application.CreateClient();
+
+        // Act
+        using var result = await SendRaw(client, "{__schema{queryType{name}}}");
+
+        // Assert
+        result.RootElement.TryGetProperty("errors", out var errors).ShouldBeTrue();
+        errors.GetArrayLength().ShouldBeGreaterThan(0);
+    }
+
+    [Fact]
+    public async Task Introspection_WithToken_ShouldReturn_Schema()
+    {
+        // Arrange
+        using var client = this.application.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken(Audience));
+
+        // Act
+        using var result = await SendRaw(client, "{__schema{queryType{name}}}");
+
+        // Assert
+        result.RootElement.TryGetProperty("errors", out _).ShouldBeFalse();
+        result.RootElement.GetProperty("data").GetProperty("__schema").GetProperty("queryType").GetProperty("name").GetString().ShouldBe("Query");
+    }
+
+    [Fact]
+    public async Task SchemaDownload_WithoutToken_ShouldNotReturn_Schema()
+    {
+        // Arrange
+        using var client = this.application.CreateClient();
+
+        // Act
+        using var response = await client.GetAsync("/graphql?sdl");
+
+        // Assert
+        (await response.Content.ReadAsStringAsync()).ShouldNotContain("type Query");
+    }
+
     public void Dispose()
     {
         this.application.Dispose();
@@ -121,6 +164,13 @@ public class AuthenticationTests : IDisposable
         using var response = await client.PostAsync("/graphql", new { query }.ToStringContent());
 
         return (await response.Content.ReadAsStringAsync()).Deserialize<GraphData>();
+    }
+
+    private static async Task<JsonDocument> SendRaw(HttpClient client, string query)
+    {
+        using var response = await client.PostAsync("/graphql", new { query }.ToStringContent());
+
+        return JsonDocument.Parse(await response.Content.ReadAsStringAsync());
     }
 
     private static string CreateToken(string audience)

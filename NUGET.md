@@ -51,7 +51,7 @@ dotnet test
 
 Then open [Nitro](https://chillicream.com/docs/nitro), the GraphQL IDE, at <http://localhost:7330/graphql> and ask it for some movies.
 
-The API is open unless you create it with `--include-auth --authority` (and usually `--audience`), and then the queries and mutations ask for a JWT bearer token. Leave `--include-auth` out and there's no auth code at all.
+On your machine the API is open unless you create it with `--include-auth --authority` (and usually `--audience`), and then the queries and mutations ask for a JWT bearer token. Leave `--include-auth` out and there's no auth code at all, and a deployed copy refuses to start until you set `Authentication:AllowAnonymous`.
 
 ## What's inside
 

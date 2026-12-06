@@ -8,7 +8,7 @@
       "launchUrl": "graphql",
       "applicationUrl": "https://localhost:7331;http://localhost:7330",
       "environmentVariables": {
-        "DOTNET_ENVIRONMENT": "local"
+        "DOTNET_ENVIRONMENT": "Development"
       }
     }
   }

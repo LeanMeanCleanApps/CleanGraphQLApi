@@ -7,6 +7,9 @@ using HotChocolate.Authorization;
 #endif
 using HotChocolate.Types;
 using Mediator;
+#if includeAuth
+using Presentation.Authentication;
+#endif
 using Commands = Application.Reviews.Commands;
 
 /// <summary>
@@ -25,7 +28,7 @@ public static partial class ReviewMutations
     /// <param name="stars">The star rating, from 1 to 5.</param>
     /// <param name="text">What the author has to say about the movie, up to 1000 characters.</param>
 #if includeAuth
-    [Authorize]
+    [Authorize(Policy = AuthorizationPolicies.WriteReviews)]
 #endif
     [Error<ValidationError>]
     [Error<NotFoundError>]
@@ -53,7 +56,7 @@ public static partial class ReviewMutations
     /// <param name="stars">The new star rating, from 1 to 5.</param>
     /// <param name="text">The new text, up to 1000 characters. Leave it out to keep the text the review has.</param>
 #if includeAuth
-    [Authorize]
+    [Authorize(Policy = AuthorizationPolicies.WriteReviews)]
 #endif
     [Error<ValidationError>]
     [Error<NotFoundError>]
@@ -77,7 +80,7 @@ public static partial class ReviewMutations
     /// </summary>
     /// <param name="id">The unique identifier of the review.</param>
 #if includeAuth
-    [Authorize]
+    [Authorize(Policy = AuthorizationPolicies.WriteReviews)]
 #endif
     [Error<ValidationError>]
     [Error<NotFoundError>]

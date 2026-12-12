@@ -81,7 +81,15 @@ With an authority set, every call needs a token from it. To try the app on your 
 dotnet user-jwts create --project src/Presentation
 ```
 
-It prints a token, adds a `UserSecretsId` to the project, keeps the signing key in your user secrets and writes the issuer and audiences into `appsettings.Development.json`. From then on a `dotnet run` accepts its tokens instead of your authority's. Nothing changes anywhere else: user secrets and that file only load in `Development`, and the app refuses to start with development tokens set up in any other environment. If you commit the file, everyone's `dotnet run` switches to development tokens, and each person makes their own with the same command.
+That token can read. The three review mutations also need the `reviews.write` scope, so ask for it when you want to try them:
+
+```bash
+dotnet user-jwts create --project src/Presentation --scope reviews.write
+```
+
+Without the scope a mutation comes back with an `AUTH_NOT_AUTHORIZED` error.
+
+The first run prints a token, adds a `UserSecretsId` to the project, keeps the signing key in your user secrets and writes the issuer and audiences into `appsettings.Development.json`. From then on a `dotnet run` accepts its tokens instead of your authority's. Nothing changes anywhere else: user secrets and that file only load in `Development`, and the app refuses to start with development tokens set up in any other environment. If you commit the file, everyone's `dotnet run` switches to development tokens, and each person makes their own with the same command.
 
 In Nitro at <https://localhost:7331/graphql>, open the connection settings and add a header: `Authorization` with `Bearer <token>`. The schema loads once the header is there. Run `dotnet user-jwts create` again for a fresh token, and `dotnet user-jwts clear --project src/Presentation` and delete the `Authentication` block from `appsettings.Development.json` to go back to your authority.
 

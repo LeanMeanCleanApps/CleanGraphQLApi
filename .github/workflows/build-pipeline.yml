@@ -430,12 +430,16 @@ jobs:
       licences: ${{ steps.review.outputs.invalid-license-changes }}
 
     steps:
+      # Nitro, the IDE that comes in with Hot Chocolate, is free to use but its ChilliCream
+      # License 1.0 isn't an open source licence. It's the one package the licence check leaves
+      # out. Its vulnerabilities are still checked.
       - name: Review
         id: review
         uses: actions/dependency-review-action@v5
         with:
           fail-on-severity: high
           allow-licenses: MIT, Apache-2.0, BSD-2-Clause, BSD-3-Clause
+          allow-dependencies-licenses: pkg:nuget/ChilliCream.Nitro.App
           comment-summary-in-pr: on-failure
           show-openssf-scorecard: false
 

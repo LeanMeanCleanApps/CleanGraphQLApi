@@ -11,6 +11,11 @@ metadata:
 
 `MapGraphQL()` serves Nitro, Hot Chocolate's GraphQL IDE, at <http://localhost:7330/graphql> when a browser asks for it. It's served embedded (`ServeMode.Embedded`) so it works offline and never loads from a CDN. The schema and Nitro stay open when authentication is on; every field, `version` included, asks for a token.
 
+Nitro comes in with `HotChocolate.AspNetCore` as the package `ChilliCream.Nitro.App`. Its ChilliCream License 1.0 is free to use but isn't an open source licence, so a pipeline that checks licences has to allow that one package by name.
+<!--#if (false) -->
+In the template repository the Dependency Review step in `build-pipeline.yml` does that with `allow-dependencies-licenses`. The maintainer accepted it, and the allow list is unchanged for every other package.
+<!--#endif -->
+
 | What | Address |
 | --- | --- |
 | Nitro | <http://localhost:7330/graphql> |

@@ -66,6 +66,94 @@ public class AuthenticationTests : IDisposable
         result.Errors[0].Extensions.Code.ShouldBe("AUTH_NOT_AUTHENTICATED");
     }
 
+    [Theory]
+    [InlineData("createReview(input:{authorId:\"b7a2c8f0-5d41-4a53-9e0b-3c1f6d2e8a47\",movieId:\"b7a2c8f0-5d41-4a53-9e0b-3c1f6d2e8a47\",stars:5}){review{id}}")]
+    [InlineData("updateReview(input:{id:\"b7a2c8f0-5d41-4a53-9e0b-3c1f6d2e8a47\",stars:4}){review{id}}")]
+    [InlineData("deleteReview(input:{id:\"b7a2c8f0-5d41-4a53-9e0b-3c1f6d2e8a47\"}){reviewId}")]
+    public async Task Mutation_WithoutWriteScope_ShouldReturn_NotAuthorized(string mutation)
+    {
+        // Arrange
+        using var client = this.application.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken(Audience));
+
+        // Act
+        var result = await Send(client, $"mutation{{{mutation}}}");
+
+        // Assert
+        result.Errors.ShouldNotBeEmpty();
+        result.Errors[0].Extensions.Code.ShouldBe("AUTH_NOT_AUTHORIZED");
+    }
+
+    [Fact]
+    public async Task DeleteReview_WithAnotherScope_ShouldReturn_NotAuthorized()
+    {
+        // Arrange
+        using var client = this.application.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken(Audience, new Claim("scope", "reviews.read")));
+        var reviewId = await GetFirstIdAsync(client, "reviews");
+
+        // Act
+        var result = await Send(client, $"mutation{{deleteReview(input:{{id:\"{reviewId}\"}}){{reviewId}}}}");
+
+        // Assert
+        result.Errors.ShouldNotBeEmpty();
+        result.Errors[0].Extensions.Code.ShouldBe("AUTH_NOT_AUTHORIZED");
+    }
+
+    [Theory]
+    [InlineData("scope", "reviews.write")]
+    [InlineData("scope", "openid reviews.write")]
+    [InlineData("scp", "reviews.write")]
+    public async Task DeleteReview_WithWriteScope_ShouldReturn_ReviewId(string claim, string value)
+    {
+        // Arrange
+        using var client = this.application.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken(Audience, new Claim(claim, value)));
+        var reviewId = await GetFirstIdAsync(client, "reviews");
+
+        // Act
+        using var result = await SendRaw(client, $"mutation{{deleteReview(input:{{id:\"{reviewId}\"}}){{reviewId}}}}");
+
+        // Assert
+        result.RootElement.TryGetProperty("errors", out _).ShouldBeFalse();
+        result.RootElement.GetProperty("data").GetProperty("deleteReview").GetProperty("reviewId").GetGuid().ShouldBe(reviewId);
+    }
+
+    [Fact]
+    public async Task CreateReview_WithWriteScope_ShouldReturn_Review()
+    {
+        // Arrange
+        using var client = this.application.CreateClient();
+
+        // Two scope claims, which the token carries as an array, the way dotnet user-jwts writes them.
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken(Audience, new Claim("scope", "openid"), new Claim("scope", "reviews.write")));
+        var authorId = await GetFirstIdAsync(client, "authors");
+        var movieId = await GetFirstIdAsync(client, "movies");
+
+        // Act
+        using var result = await SendRaw(client, $"mutation{{createReview(input:{{authorId:\"{authorId}\",movieId:\"{movieId}\",stars:5}}){{review{{id}}}}}}");
+
+        // Assert
+        result.RootElement.TryGetProperty("errors", out _).ShouldBeFalse();
+        result.RootElement.GetProperty("data").GetProperty("createReview").GetProperty("review").GetProperty("id").GetGuid().ShouldNotBe(Guid.Empty);
+    }
+
+    [Fact]
+    public async Task UpdateReview_WithWriteScope_ShouldReturn_Review()
+    {
+        // Arrange
+        using var client = this.application.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken(Audience, new Claim("scope", "reviews.write")));
+        var reviewId = await GetFirstIdAsync(client, "reviews");
+
+        // Act
+        using var result = await SendRaw(client, $"mutation{{updateReview(input:{{id:\"{reviewId}\",stars:4}}){{review{{id}}}}}}");
+
+        // Assert
+        result.RootElement.TryGetProperty("errors", out _).ShouldBeFalse();
+        result.RootElement.GetProperty("data").GetProperty("updateReview").GetProperty("review").GetProperty("id").GetGuid().ShouldBe(reviewId);
+    }
+
     [Fact]
     public async Task Query_WithWrongAudience_ShouldReturn_NotAuthenticated()
     {
@@ -173,13 +261,20 @@ public class AuthenticationTests : IDisposable
         return JsonDocument.Parse(await response.Content.ReadAsStringAsync());
     }
 
-    private static string CreateToken(string audience)
+    private static async Task<Guid> GetFirstIdAsync(HttpClient client, string field)
+    {
+        using var result = await SendRaw(client, $"{{{field}{{nodes{{id}}}}}}");
+
+        return result.RootElement.GetProperty("data").GetProperty(field).GetProperty("nodes")[0].GetProperty("id").GetGuid();
+    }
+
+    private static string CreateToken(string audience, params Claim[] scopes)
     {
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
         {
             Issuer = Authority,
             Audience = audience,
-            Subject = new ClaimsIdentity([new Claim("sub", "test-user")]),
+            Subject = new ClaimsIdentity([new Claim("sub", "test-user"), .. scopes]),
             Expires = DateTime.UtcNow.AddMinutes(5),
             SigningCredentials = new SigningCredentials(SigningKey, SecurityAlgorithms.HmacSha256)
         });

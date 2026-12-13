@@ -37,7 +37,7 @@ Queries, and anything a mutation doesn't declare, go through `ApplicationErrorFi
 | `NotFoundException` | `NOT_FOUND` | The exception's message |
 | Anything else | Hot Chocolate's own | "Unexpected Execution Error", with the exception details hidden unless a debugger is attached |
 
-Hot Chocolate returns an unexpected exception to the client and logs nothing, so the filter logs it as `Error`, with the exception and the field path (`serilog`). The filter is built from the schema's services, so `ProgramExtensions` hands it a logger from the application's with `GetRootServiceProvider()`.
+Hot Chocolate returns an unexpected exception to the client and logs nothing, so the filter logs it as `Error`, with the exception and the field path (`logging-and-telemetry`). The filter is built from the schema's services, so `ProgramExtensions` hands it a logger from the application's with `GetRootServiceProvider()`.
 
 ## Steps
 
@@ -45,7 +45,7 @@ Hot Chocolate returns an unexpected exception to the client and logs nothing, so
 2. Decide nullability on purpose: non-null for fields that always have a value, nullable for a field whose resolver can throw.
 3. Return a connection for any list that can grow. Never an unbounded list.
 4. Report a new kind of failure as an Application exception. Add an error type for it in `GraphQL/Errors/` and an `[Error<T>]` on each mutation that can raise it, and a case to `ApplicationErrorFilter` with its own code for queries, with a unit test in `tests/Presentation.Tests.Unit/GraphQL/Errors/`.
-5. Test each error code or error type in the field's integration tests (`test-design`). Ask for errors with `errors{__typename,...on Error{message}}`.
+5. Test each error code or error type in the field's integration tests (`testing`). Ask for errors with `errors{__typename,...on Error{message}}`.
 
 ## Example
 

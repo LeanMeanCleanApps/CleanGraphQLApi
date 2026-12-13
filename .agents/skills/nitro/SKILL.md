@@ -1,6 +1,6 @@
 ---
 name: nitro
-description: How to try the GraphQL API by hand in Nitro, the GraphQL IDE served embedded at /graphql - where it runs, sending a token when authentication is on, and what to check before calling a schema change done. Use when you want to explore the schema, run a query by hand, or see the descriptions clients see.
+description: "Use when trying the GraphQL API by hand in Nitro at /graphql, before calling a schema change done."
 metadata:
   scope: presentation
 ---

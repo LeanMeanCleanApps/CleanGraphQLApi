@@ -1,6 +1,6 @@
 ---
 name: expose-a-use-case
-description: How to put an Application use case on the Hot Chocolate GraphQL schema - static partial query and mutation classes, source-generated types, mutation conventions with typed errors, Relay connections, authorization, XML comments as schema descriptions, and tests. Use when adding or changing a query, mutation, field or type in this GraphQL API.
+description: "Use when adding or changing a query, mutation or type: putting a use case on the Hot Chocolate schema with paging and typed errors."
 metadata:
   scope: presentation
 ---

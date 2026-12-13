@@ -1,6 +1,6 @@
 ---
 name: schema-snapshot
-description: How the GraphQL schema is pinned by a snapshot test - schema.graphql in the integration tests, comparing it with /graphql?sdl, and updating it on purpose when the schema changes. Use when the schema snapshot test fails, or after adding or changing a query, mutation, type, field or description.
+description: "Use when the schema changes or the schema snapshot test fails: compare schema.graphql and update it on purpose."
 metadata:
   scope: presentation
 ---

@@ -1,6 +1,6 @@
 ---
 name: dataloaders
-description: How Hot Chocolate DataLoaders batch the reviews asked for by every movie or author in a response into one Application query - source-generated DataLoaders, batching under the paging limit, and using them from a type. Use when a field on a list item needs data from another query, or when a query makes one database call per item.
+description: "Use when a field loads data for every item in a list, so it batches into one query with a source-generated DataLoader."
 metadata:
   scope: presentation
 ---

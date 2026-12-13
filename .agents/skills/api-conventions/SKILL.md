@@ -1,6 +1,6 @@
 ---
 name: api-conventions
-description: How this GraphQL schema is named and shaped - camelCase fields, nullability, Relay connections over offset paging with opaque cursors, mutation conventions with typed ValidationError and NotFoundError payload errors, the VALIDATION and NOT_FOUND error codes on queries, depth limits and authorization. Use when naming a field or argument, deciding nullability, returning a list, or changing how errors appear.
+description: "Use when naming a field, deciding nullability, returning a list as a connection, or adding a typed mutation error."
 metadata:
   scope: presentation
 ---

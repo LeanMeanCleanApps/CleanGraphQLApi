@@ -36,55 +36,14 @@ Hot Chocolate reads XML comments, so a field's `<summary>` and `<param>` tags an
 
 ## Example
 
-```csharp
-// src/Presentation/GraphQL/Queries/MovieQueries.cs
-/// <summary>
-/// Lists movies ordered by title, one page at a time, optionally only those whose title contains a search term.
-/// </summary>
-/// <param name="query">The words to look for in the title, ignoring case. Leave empty to list every movie.</param>
-[UsePaging(ConnectionName = "Movies")]
-[Authorize]
-public static async Task<Connection<MovieSummary>> GetMovies(
-    string? query,
-    int? first,
-    string? after,
-    ISender sender,
-    CancellationToken cancellationToken)
-{
-    var page = await sender.Send(new Movies.GetMovies.GetMoviesQuery
-    {
-        Query = query,
-        Offset = after.ToOffset(),
-        Limit = first ?? Paging.DefaultLimit
-    }, cancellationToken);
+Pattern first: a query or mutation is a static method with an XML `<summary>` and `<param>` for every argument, taking `ISender` and the `CancellationToken`, sending one command or query and returning the entity. Lists use `[UsePaging]` and turn the `Page<T>` into a connection; mutations list their errors with `[Error<...>]`.
 
-    return page.ToConnection();
-}
-```
+The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
-```csharp
-// src/Presentation/GraphQL/Mutations/ReviewMutations.cs
-/// <summary>
-/// Changes the star rating of a review and returns the updated review. The author and the movie of a review can't change.
-/// </summary>
-/// <param name="id">The unique identifier of the review.</param>
-/// <param name="stars">The new star rating, from 1 to 5.</param>
-[Authorize]
-[Error<ValidationError>]
-[Error<NotFoundError>]
-public static async Task<Review> UpdateReview(
-    Guid id,
-    int stars,
-    ISender sender,
-    CancellationToken cancellationToken)
-{
-    return await sender.Send(new Commands.UpdateReview.UpdateReviewCommand
-    {
-        Id = id,
-        Stars = stars
-    }, cancellationToken);
-}
-```
+| What | Where |
+| --- | --- |
+| A paged list | `GetMovies` in `src/Presentation/GraphQL/Queries/MovieQueries.cs` |
+| A mutation with its errors | `UpdateReview` in `src/Presentation/GraphQL/Mutations/ReviewMutations.cs` |
 
 ## Don't
 

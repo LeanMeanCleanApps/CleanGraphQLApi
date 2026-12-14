@@ -30,28 +30,15 @@ The GraphQL layer is tested through HTTP in `tests/Presentation.Tests.Integratio
 
 ## Example
 
-```csharp
-// tests/Presentation.Tests.Integration/GraphQL/Movies/MovieTests.cs
-public class MovieTests : IDisposable
-{
-    private readonly GraphQLApplication application = new();
+Pattern first: each test creates a client from the shared application, sends a real GraphQL request, reads the body into the typed `GraphData` shape and checks the status code and the data or errors.
 
-    [Fact]
-    public async Task Movies_ShouldReturn_MoviesList()
-    {
-        // Arrange
-        using var client = this.application.CreateClient();
+The paths below are in the sample movies, authors and reviews. Once you've replaced those with your own, copy the nearest file of yours that does the same job.
 
-        // Act
-        using var response = await client.GetAsync("/graphql?query={movies(first:50){nodes{id,title,reviewCount,averageStars,reviews{id,stars,author{id,firstName,lastName}}}}}");
-        var result = (await response.Content.ReadAsStringAsync()).Deserialize<GraphData>();
-
-        // Assert
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        result.Data.Movies.Nodes.Length.ShouldBe(50);
-    }
-}
-```
+| What | Where |
+| --- | --- |
+| A query that returns a page | `Movies_ShouldReturn_MoviesList` in `tests/Presentation.Tests.Integration/GraphQL/Movies/MovieTests.cs` |
+| Mutations, with their validation and not found errors | `tests/Presentation.Tests.Integration/GraphQL/Reviews` |
+| The response shapes the tests read | `tests/Presentation.Tests.Integration/GraphQL/Common` |
 
 ## Don't
 

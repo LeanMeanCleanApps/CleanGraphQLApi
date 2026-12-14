@@ -1,6 +1,6 @@
 ---
 name: presentation-integration-tests
-description: How this GraphQL API is tested end to end with WebApplicationFactory - the GraphQLApplication host, one app and database per test class, sending queries and mutations over HTTP, reading data and errors with typed test models, the schema snapshot, and testing with authentication on. Use when writing or fixing a test in tests/Presentation.Tests.Integration.
+description: "Use whenever a query, mutation or type is added or changed: end-to-end tests that send real GraphQL requests."
 metadata:
   scope: presentation
 ---

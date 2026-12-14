@@ -108,6 +108,7 @@ public class AuthorTests : IDisposable
 
         _ = result.ShouldNotBeNull();
 
+        _ = result.Errors.ShouldNotBeNull();
         result.Errors.Count.ShouldBe(1);
         result.Errors[0].Message.ShouldBe("One or more validation errors occurred.");
         result.Errors[0].Extensions.Code.ShouldBe("VALIDATION");
@@ -129,6 +130,7 @@ public class AuthorTests : IDisposable
 
         _ = result.ShouldNotBeNull();
 
+        _ = result.Errors.ShouldNotBeNull();
         result.Errors.Count.ShouldBe(1);
         result.Errors[0].Message.ShouldBe("The Author with the supplied id was not found.");
         result.Errors[0].Extensions.Code.ShouldBe("NOT_FOUND");

@@ -127,6 +127,7 @@ public class MovieTests : IDisposable
         _ = result.Data.ShouldNotBeNull();
         result.Data.Movie.ShouldBeNull();
 
+        _ = result.Errors.ShouldNotBeNull();
         result.Errors.Count.ShouldBe(1);
         result.Errors[0].Message.ShouldBe("The Movie with the supplied id was not found.");
         result.Errors[0].Extensions.Code.ShouldBe("NOT_FOUND");
@@ -255,6 +256,8 @@ public class MovieTests : IDisposable
         _ = result.ShouldNotBeNull();
         result.Data.Movies.ShouldBeNull();
 
+        _ = result.Data.ShouldNotBeNull();
+        _ = result.Errors.ShouldNotBeNull();
         result.Errors.Count.ShouldBe(1);
         result.Errors[0].Message.ShouldBe("One or more validation errors occurred.");
         result.Errors[0].Extensions.Code.ShouldBe("VALIDATION");
@@ -277,6 +280,8 @@ public class MovieTests : IDisposable
         _ = result.ShouldNotBeNull();
         result.Data.Movies.ShouldBeNull();
 
+        _ = result.Data.ShouldNotBeNull();
+        _ = result.Errors.ShouldNotBeNull();
         result.Errors.Count.ShouldBe(1);
         result.Errors[0].Extensions.Code.ShouldBe("HC0051");
     }
